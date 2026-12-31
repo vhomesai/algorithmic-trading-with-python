@@ -1,0 +1,60 @@
+name: Refresh OKX $5M Telemetry
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily at 00:30 UTC
+    - cron: '30 0 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Download latest OKX v5 candles (1D, 1H, 15m)
+        env:
+          PYTHONPATH: src
+        run: |
+          python src/pypm/okx_data.py
+          python -c "
+          import os
+          from pypm import okx_data
+          for bar, n_bars in [('1H', 2160), ('15m', 2880)]:
+              out_dir = os.path.join(okx_data.OKX_DATA_DIR, bar)
+              okx_data.download_okx_dataset(okx_data.OKX_DEFAULT_PAIRS, bar=bar, total_bars=n_bars, output_dir=out_dir)
+          "
+
+      - name: Re-run $5M OKX simulations and export pypmOkxRuns.js
+        env:
+          PYTHONPATH: src
+          MPLBACKEND: Agg
+        run: |
+          python src/run_okx_5m_sim.py
+          python src/run_okx_5m_advanced.py
+
+      - name: Commit updated OKX datasets & tear sheets if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/okx outputs/okx_5m/okx_5m_tear_sheet.json outputs/okx_5m/okx_5m_advanced_tear_sheet.json outputs/okx_5m/pypmOkxRuns.js
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(data): refresh OKX \$5M candles & tear-sheet telemetry"
+            git push
+          else
+            echo "No telemetry changes to commit."
+          fi
