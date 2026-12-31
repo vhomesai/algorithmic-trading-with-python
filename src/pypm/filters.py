@@ -17,7 +17,7 @@ def calculate_non_uniform_lagged_change(series: pd.Series, n_days: int):
 
     # Build a padding of NA values
     _pad_length = series.shape[0] - _idx.shape[0]
-    _na_pad = pd.Series(None, index=series.index[:_pad_length])
+    _na_pad = pd.Series(np.nan, index=series.index[:_pad_length], dtype=float)
 
     # Get the corresonding lagged values
     _lagged_series = series.iloc[_idx]

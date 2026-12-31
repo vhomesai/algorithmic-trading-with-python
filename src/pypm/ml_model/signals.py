@@ -29,12 +29,11 @@ def calculate_signals(classifier, symbols: List[str], eod_data: pd.DataFrame,
 		event_index = calculate_events(revenue_series)
 		features_df = calculate_features(price_series, revenue_series)
 
-		features_on_events = features_df.loc[event_index]
-		features_on_events.dropna(inplace=True)
+		features_on_events = features_df.loc[event_index].dropna()
 		event_index = features_on_events.index
 
 		if features_on_events.empty:
-			predictions = pd.Series()
+			predictions = pd.Series(dtype=float)
 		else:
 			_predictions = classifier.predict(features_on_events)
 			predictions = pd.Series(_predictions, index=event_index)
@@ -45,8 +44,7 @@ def calculate_signals(classifier, symbols: List[str], eod_data: pd.DataFrame,
 		signal_by_symbol[symbol] = signal_series
 
 	signal = pd.DataFrame(signal_by_symbol)
-	signal.sort_index(inplace=True)
-	signal.dropna(inplace=True)
+	signal = signal.sort_index().dropna()
 
 	return signal
 

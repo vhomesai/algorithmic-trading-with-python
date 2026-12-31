@@ -42,7 +42,7 @@ def get_years_past(series: pd.Series) -> float:
     """
     start_date = series.index[0]
     end_date = series.index[-1]
-    return (end_date - start_date).days / 365.25
+    return (end_date - start_date).total_seconds() / (365.25 * 86400.0)
 
 
 def calculate_cagr(series: pd.Series) -> float:
@@ -75,6 +75,8 @@ def calculate_sharpe_ratio(price_series: pd.Series,
     cagr = calculate_cagr(price_series)
     return_series = calculate_return_series(price_series)
     volatility = calculate_annualized_volatility(return_series)
+    if volatility == 0 or np.isnan(volatility):
+        return 0.0
     return (cagr - benchmark_rate) / volatility
 
 
@@ -119,6 +121,8 @@ def calculate_sortino_ratio(price_series: pd.Series,
     cagr = calculate_cagr(price_series)
     return_series = calculate_return_series(price_series)
     downside_deviation = calculate_annualized_downside_deviation(return_series)
+    if downside_deviation == 0 or np.isnan(downside_deviation):
+        return 0.0
     return (cagr - benchmark_rate) / downside_deviation
 
 
@@ -213,7 +217,7 @@ def calculate_max_drawdown_with_metadata(series: pd.Series,
     local_peak_date = peak_date = trough_date = series.index[0]
     local_peak_price = peak_price = trough_price = series.iloc[0]
 
-    for date, price in series.iteritems():
+    for date, price in series.items():
 
         # Keep track of the rolling max
         if price > local_peak_price:

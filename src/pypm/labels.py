@@ -1,6 +1,6 @@
 import numpy as np
 import pandas as pd
-from typing import Tuple
+from typing import List, Tuple
 
 def compute_triple_barrier_labels(
     price_series: pd.Series, 
@@ -48,25 +48,25 @@ def compute_triple_barrier_labels(
         # Add the first upper or lower date to candidates
         if upper_delta:
             _date = log_returns[log_returns > upper_delta].first_valid_index()
-            if _date:
+            if _date is not None:
                 candidates.append((upper_label, _date))
     
         if lower_delta:
             _date = log_returns[log_returns < lower_delta].first_valid_index()
-            if _date:
+            if _date is not None:
                 candidates.append((lower_label, _date))
 
         # Add the first upper_z and lower_z to candidates
         if upper_z:
             upper_barrier = upper_z * volatility[event_date]
             _date = log_returns[log_returns > upper_barrier].first_valid_index()
-            if _date:
+            if _date is not None:
                 candidates.append((upper_label, _date))
 
         if lower_z:
             lower_barrier = lower_z * volatility[event_date]
             _date = log_returns[log_returns < lower_barrier].first_valid_index()
-            if _date:
+            if _date is not None:
                 candidates.append((lower_label, _date))
 
         if candidates:
@@ -79,8 +79,8 @@ def compute_triple_barrier_labels(
         labels.append(label)
         label_dates.append(label_date)
 
-    label_series = pd.Series(labels, index=event_index)
-    event_spans = pd.Series(label_dates, index=event_index)
+    label_series = pd.Series(labels, index=event_index, dtype='int64')
+    event_spans = pd.Series(label_dates, index=event_index, dtype='datetime64[ns]')
 
     return label_series, event_spans
 

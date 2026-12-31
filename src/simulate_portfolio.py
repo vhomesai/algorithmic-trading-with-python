@@ -1,3 +1,4 @@
+from typing import List
 from pypm import metrics, signals, data_io, simulation
 import pandas as pd
 

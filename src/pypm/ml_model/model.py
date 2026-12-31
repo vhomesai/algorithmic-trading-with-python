@@ -1,3 +1,4 @@
+import os
 import numpy as np
 import pandas as pd
 
@@ -9,7 +10,7 @@ from joblib import Parallel, delayed
 
 # Number of jobs to run in parallel
 # Set to number of computer cores to use
-N_JOBS = 10
+N_JOBS = min(os.cpu_count() or 1, 10)
 N_SPLITS = 5
 N_REPEATS = 4
 
@@ -26,8 +27,8 @@ def _fit_and_score(classifier, X, y, w, train_index, test_index, i) -> float:
     w_train = w.iloc[train_index]
     w_test = w.iloc[test_index]
 
-    classifier.fit(X_train, y_train, w_train)
-    score = classifier.score(X_test, y_test, w_test)
+    classifier.fit(X_train, y_train, sample_weight=w_train)
+    score = classifier.score(X_test, y_test, sample_weight=w_test)
 
     print(f'Finished {i} ({100*score:.1f}%)')
 
@@ -73,14 +74,14 @@ def calculate_model(df: pd.DataFrame) -> RandomForestClassifier:
         c for c in df.columns.values if not c in ('y', 'weights')
     ]
     X = df[predictor_columns]
-    y = df['y']
-    w = df['weights']
+    y = df['y'].astype(int)
+    w = df['weights'].astype(float)
 
     # Fit cross-validation
     scores = repeated_k_fold(classifier, X, y, w)
 
     # Get a full dataset fit for importance scores
-    classifier.fit(X, y, w)
+    classifier.fit(X, y, sample_weight=w)
 
     # Compute diagnostics
     _imp = classifier.feature_importances_

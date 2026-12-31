@@ -56,13 +56,19 @@ def load_alternative_data_matrix(tickers: List[str]) -> pd.DataFrame:
 
 
 def get_all_symbols() -> List[str]:
-    return [v.strip('.csv') for v in os.listdir(EOD_DATA_DIR)]
+    return sorted(
+        v.removesuffix('.csv')
+        for v in os.listdir(EOD_DATA_DIR)
+        if v.endswith('.csv')
+    )
 
 
 def build_eod_closes() -> None:
-    filenames = os.listdir(EOD_DATA_DIR)
+    filenames = sorted(
+        v for v in os.listdir(EOD_DATA_DIR) if v.endswith('.csv')
+    )
     filepaths_by_symbol = {
-        v.strip('.csv'): os.path.join(EOD_DATA_DIR, v) for v in filenames
+        v.removesuffix('.csv'): os.path.join(EOD_DATA_DIR, v) for v in filenames
     }
     result = _combine_columns(filepaths_by_symbol)
     result.to_csv(os.path.join(DATA_DIR, 'eod_closes.csv'))
