@@ -181,7 +181,7 @@ class GridSearchOptimizer(object):
         """
         _results = self.results
         fig = plt.figure()
-        ax = Axes3D(fig)
+        ax = fig.add_subplot(111, projection='3d')
 
         for k, v in filter_kwargs.items():
             _results = _results[getattr(_results, k) == v]
@@ -193,6 +193,7 @@ class GridSearchOptimizer(object):
         ax.set_zlabel(z)
         if show:
             plt.show()
+        return fig
 
     def plot(self, *attrs: Tuple[str], show=True, 
         **filter_kwargs: Dict[str, Any]):

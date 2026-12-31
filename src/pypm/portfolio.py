@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-from typing import Tuple, List, Dict, Callable, NewType, Any
+from typing import Tuple, List, Dict, Set, Callable, NewType, Any, Optional
 from collections import OrderedDict, defaultdict
 
 from pypm import metrics, signals, data_io
@@ -166,7 +166,7 @@ class PortfolioHistory(object):
     Produces summary statistics.
     """
 
-    def __init__(self):
+    def __init__(self, benchmark: Optional[pd.Series] = None, benchmark_name: str = 'S&P 500'):
         # Keep track of positions, recorded in this list after close
         self.position_history: List[Position] = []
         self._logged_positions: Set[Position] = set()
@@ -177,8 +177,10 @@ class PortfolioHistory(object):
         # Readonly fields
         self._cash_history: Dict[pd.Timestamp, Dollars] = dict()
         self._simulation_finished = False
+        self._benchmark_series: Optional[pd.Series] = benchmark
+        self._benchmark_name: str = benchmark_name
         self._spy: pd.DataFrame = pd.DataFrame()
-        self._spy_log_returns: pd.Series = pd.Series()
+        self._spy_log_returns: pd.Series = pd.Series(dtype=float)
 
     def add_to_history(self, position: Position):
         _log = self._logged_positions
@@ -268,8 +270,14 @@ class PortfolioHistory(object):
     def spy(self):
         if self._spy.empty:
             first_date = self.cash_series.index[0]
-            _spy = data_io.load_spy_data()
-            self._spy = _spy[_spy.index > first_date]
+            last_date = self.cash_series.index[-1]
+            if self._benchmark_series is not None:
+                bench = self._benchmark_series.dropna()
+                bench = bench[(bench.index >= first_date) & (bench.index <= last_date)]
+                self._spy = pd.DataFrame({'close': bench})
+            else:
+                _spy = data_io.load_spy_data()
+                self._spy = _spy[_spy.index > first_date]
         return self._spy
 
     @property
@@ -337,12 +345,12 @@ class PortfolioHistory(object):
     @property
     def final_cash(self):
         self._assert_finished()
-        return self.cash_series[-1]
+        return self.cash_series.iloc[-1]
 
     @property
     def final_equity(self):
         self._assert_finished()
-        return self.equity_series[-1]
+        return self.equity_series.iloc[-1]
 
     _PERFORMANCE_METRICS_PROPS = [
         'percent_return',
@@ -374,18 +382,19 @@ class PortfolioHistory(object):
 
     def print_summary(self):
         self._assert_finished()
-        s = f'Equity: ${self.final_equity:.2f}\n' \
+        bname = self._benchmark_name
+        s = f'Equity: ${self.final_equity:,.2f}\n' \
             f'Percent Return: {100 * self.percent_return:.2f}%\n' \
-            f'S&P 500 Return: {100 * self.spy_percent_return:.2f}%\n\n' \
+            f'{bname} Return: {100 * self.spy_percent_return:.2f}%\n\n' \
             f'Number of trades: {self.number_of_trades}\n' \
             f'Average active trades: {self.average_active_trades:.2f}\n\n' \
             f'CAGR: {100 * self.cagr:.2f}%\n' \
-            f'S&P 500 CAGR: {100 * self.spy_cagr:.2f}%\n' \
+            f'{bname} CAGR: {100 * self.spy_cagr:.2f}%\n' \
             f'Excess CAGR: {100 * self.excess_cagr:.2f}%\n\n' \
             f'Annualized Volatility: {100 * self.volatility:.2f}%\n' \
             f'Sharpe Ratio: {self.sharpe_ratio:.2f}\n' \
             f'Jensen\'s Alpha: {self.jensens_alpha:.6f}\n\n' \
-            f'Dollar Max Drawdown: ${self.dollar_max_drawdown:.2f}\n' \
+            f'Dollar Max Drawdown: ${self.dollar_max_drawdown:,.2f}\n' \
             f'Percent Max Drawdown: {100 * self.percent_max_drawdown:.2f}%\n' \
             f'Log Max Drawdown Ratio: {self.log_max_drawdown_ratio:.2f}\n'
 
@@ -418,7 +427,7 @@ class PortfolioHistory(object):
 
     def plot_benchmark_comparison(self, show=True) -> plt.Figure:
         """
-        Plot comparable investment in the S&P 500.
+        Plot comparable investment in the benchmark portfolio.
         """
         self._assert_finished()
 
@@ -426,8 +435,8 @@ class PortfolioHistory(object):
         ax = equity_curve.plot()
 
         spy_closes = self.spy['close']
-        initial_cash = self.cash_series[0]
-        initial_spy = spy_closes[0]
+        initial_cash = self.cash_series.iloc[0]
+        initial_spy = spy_closes.iloc[0]
 
         scaled_spy = spy_closes * (initial_cash / initial_spy)
         scaled_spy.plot()
@@ -436,7 +445,9 @@ class PortfolioHistory(object):
         ax = baseline.plot(color='black')
         ax.grid()
 
-        ax.legend(['Equity curve', 'S&P 500 portfolio'])
+        ax.legend(['Equity curve', f'{self._benchmark_name} portfolio'])
 
         if show:
             plt.show()
+
+        return ax.get_figure()

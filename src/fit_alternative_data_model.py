@@ -53,8 +53,9 @@ if __name__ == '__main__':
 
     # Create final ML dataframe
     df = pd.concat(df_by_symbol.values(), axis=0)
-    df.sort_index(inplace=True)
-    df.dropna(inplace=True)
+    df = df.sort_index().dropna()
+    df['y'] = df['y'].astype(int)
+    df['weights'] = df['weights'].astype(float)
     print(df)
 
     # Fit the model

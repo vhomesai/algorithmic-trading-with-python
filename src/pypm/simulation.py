@@ -1,4 +1,4 @@
-from typing import Tuple, List, Dict, Callable, NewType, Any, Iterable
+from typing import Tuple, List, Dict, Callable, NewType, Any, Iterable, Optional
 
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -14,7 +14,8 @@ class SimpleSimulator(object):
     """
 
     def __init__(self, initial_cash: float=10000, max_active_positions: int=5,
-        percent_slippage: float=0.0005, trade_fee: float=1):
+        percent_slippage: float=0.0005, trade_fee: float=1,
+        benchmark: Optional[pd.Series]=None, benchmark_name: str='S&P 500'):
 
         ### Set simulation parameters
 
@@ -36,7 +37,10 @@ class SimpleSimulator(object):
         self.active_positions_by_symbol: Dict[Symbol, Position] = OrderedDict()
 
         # Keep track of portfolio history like cash, equity, and positions
-        self.portfolio_history = PortfolioHistory()
+        self.portfolio_history = PortfolioHistory(
+            benchmark=benchmark,
+            benchmark_name=benchmark_name,
+        )
 
     @property
     def active_positions_count(self):
@@ -163,6 +167,7 @@ class SimpleSimulator(object):
         # Store some variables
         active_positions_by_symbol = self.active_positions_by_symbol
         max_active_positions = self.max_active_positions
+        last_date = df.index[-1]
 
         # Iterating over all dates.
         # itertuples() is significantly faster than iterrows(), it however comes
@@ -182,6 +187,15 @@ class SimpleSimulator(object):
             for s in to_exit:
                 sell_price = row[_idx(s, 'price')]
                 self.sell_to_close(s, date, sell_price)
+
+            # Skip opening new positions on the final bar (liquidated immediately after loop)
+            if date == last_date:
+                for s in self.active_symbols:
+                    price = row[_idx(s, 'price')]
+                    position = active_positions_by_symbol[s]
+                    position.record_price_update(date, price)
+                self.portfolio_history.record_cash(date, self.cash)
+                continue
 
             # Get up to max_active_positions symbols with a buy signal in 
             # decreasing order of preference

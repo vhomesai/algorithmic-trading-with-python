@@ -127,4 +127,10 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# Generated models & plot PNGs
+*.joblib
+outputs/*.png
+outputs/**/*.png
+
 .Rproj.user
