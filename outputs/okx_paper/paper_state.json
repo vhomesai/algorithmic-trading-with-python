@@ -1,7 +1,7 @@
 {
   "created_utc": "2027-01-01T00:33:14.098211+00:00",
-  "last_updated_utc": "2027-01-01T10:12:25.792757+00:00",
-  "cycles_completed": 11,
+  "last_updated_utc": "2027-01-01T11:12:09.378230+00:00",
+  "cycles_completed": 12,
   "config": {
     "initial_cash": 5000000.0,
     "active_allocation_pct": 50.0,
@@ -15,13 +15,13 @@
     "allow_shorts": true
   },
   "active_collateral": 2499574.42236353,
-  "reserve_cash": 2500114.588631558,
+  "reserve_cash": 2500126.40527936,
   "peak_equity_usd": 5005951.3826622665,
-  "max_drawdown_pct": 0.0046063146952876055,
+  "max_drawdown_pct": 0.005822288869303693,
   "total_realized_pnl_usd": 0.0,
   "total_funding_pnl_usd": 107.91046256246021,
   "total_execution_cost_usd": 533.4880990325206,
-  "total_reserve_yield_usd": 114.5886315581769,
+  "total_reserve_yield_usd": 126.40527935990667,
   "closed_trades": 0,
   "winning_trades": 0,
   "positions": {
@@ -75,12 +75,12 @@
     }
   },
   "last_processed_bar_utc": {
-    "BTC-USDT": "2027-01-01T09:00:00+00:00",
-    "ETH-USDT": "2027-01-01T09:00:00+00:00",
-    "SOL-USDT": "2027-01-01T09:00:00+00:00",
-    "XRP-USDT": "2027-01-01T09:00:00+00:00",
-    "DOGE-USDT": "2027-01-01T09:00:00+00:00",
-    "AVAX-USDT": "2027-01-01T09:00:00+00:00"
+    "BTC-USDT": "2027-01-01T10:00:00+00:00",
+    "ETH-USDT": "2027-01-01T10:00:00+00:00",
+    "SOL-USDT": "2027-01-01T10:00:00+00:00",
+    "XRP-USDT": "2027-01-01T10:00:00+00:00",
+    "DOGE-USDT": "2027-01-01T10:00:00+00:00",
+    "AVAX-USDT": "2027-01-01T10:00:00+00:00"
   },
   "settled_funding_keys": [
     "BTC-USDT|2027-01-01T08:00:00+00:00",
