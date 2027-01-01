@@ -1,0 +1,85 @@
+name: OKX US $5 Option-B Spot Bot
+
+on:
+  workflow_dispatch:
+    inputs:
+      live_mode:
+        description: 'Execute REAL OKX US Spot orders (requires repo secret keys + OKX_LIVE_TRADING=true var)'
+        type: boolean
+        default: false
+      bootstrap_trend:
+        description: 'Seed initial active LONGs (e.g. ETH & SOL) if managed spot portfolio is empty'
+        type: boolean
+        default: false
+      sync_with_5m:
+        description: 'Exit managed LONGs automatically whenever the $5M sim closes them'
+        type: boolean
+        default: true
+      plan_conversion:
+        description: 'Only print DOGS/DOGE -> USDC conversion plan (no strategy orders)'
+        type: boolean
+        default: false
+  schedule:
+    # Runs every hour at :08 UTC (right after paper-trade-monitor.yml updates latest_snapshot.json at :03 UTC)
+    - cron: '8 * * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  okx-5usd-spot-cycle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run OKX US $5 Option-B Spot Bot cycle
+        env:
+          PYTHONPATH: src
+          MPLBACKEND: Agg
+          OKX_API_BASE_URL: https://us.okx.com
+          OKX_API_KEY: ${{ secrets.OKX_API_KEY }}
+          OKX_API_SECRET: ${{ secrets.OKX_API_SECRET }}
+          OKX_API_PASSPHRASE: ${{ secrets.OKX_API_PASSPHRASE }}
+          OKX_LIVE_TRADING: ${{ vars.OKX_LIVE_TRADING || 'false' }}
+        run: |
+          FLAGS="--from-snapshot --budget-usd 5.0 --quote-ccy USDC --max-positions 2"
+          if [ "${{ inputs.plan_conversion }}" = "true" ]; then
+            python src/run_okx_5usd_spot_bot.py --plan-conversion --convert-sources DOGS,DOGE --budget-usd 5.0 --quote-ccy USDC
+            exit 0
+          fi
+          if [ "${{ inputs.sync_with_5m }}" != "false" ]; then
+            FLAGS="$FLAGS --sync-with-5m"
+          fi
+          if [ "${{ inputs.bootstrap_trend }}" = "true" ]; then
+            FLAGS="$FLAGS --bootstrap-trend"
+          fi
+          # Only enable --live if repo variable OKX_LIVE_TRADING=true AND credentials are configured
+          if [ "$OKX_LIVE_TRADING" = "true" ] && [ -n "$OKX_API_KEY" ] && [ -n "$OKX_API_SECRET" ] && [ -n "$OKX_API_PASSPHRASE" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.live_mode }}" = "true" ]; then
+              FLAGS="$FLAGS --live"
+            fi
+          fi
+          python src/run_okx_5usd_spot_bot.py $FLAGS
+
+      - name: Commit updated $5 spot ledger & snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add outputs/okx_5usd_spot
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(spot-5usd): log hourly OKX US $5 Option-B spot cycle"
+            git push
+          else
+            echo "No $5 spot state changes."
+          fi
