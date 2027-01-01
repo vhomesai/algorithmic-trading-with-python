@@ -1,7 +1,7 @@
 {
   "created_utc": "2027-01-01T00:33:14.098211+00:00",
-  "last_updated_utc": "2027-01-01T13:12:33.095073+00:00",
-  "cycles_completed": 14,
+  "last_updated_utc": "2027-01-01T14:13:23.167654+00:00",
+  "cycles_completed": 15,
   "config": {
     "initial_cash": 5000000.0,
     "active_allocation_pct": 50.0,
@@ -14,29 +14,17 @@
     "twap_slices": 10,
     "allow_shorts": true
   },
-  "active_collateral": 2499574.42236353,
-  "reserve_cash": 2500150.2252012664,
+  "active_collateral": 2485279.436504774,
+  "reserve_cash": 2500162.2612582133,
   "peak_equity_usd": 5005951.3826622665,
   "max_drawdown_pct": 0.005822288869303693,
-  "total_realized_pnl_usd": 0.0,
+  "total_realized_pnl_usd": -14265.112627420716,
   "total_funding_pnl_usd": 107.91046256246021,
-  "total_execution_cost_usd": 533.4880990325206,
-  "total_reserve_yield_usd": 150.22520126619975,
-  "closed_trades": 0,
+  "total_execution_cost_usd": 1006.5473812359542,
+  "total_reserve_yield_usd": 162.2612582133168,
+  "closed_trades": 2,
   "winning_trades": 0,
   "positions": {
-    "ETH-USDT": {
-      "symbol": "ETH-USDT",
-      "side": -1,
-      "entry_utc": "2027-01-01T00:33:14.098070+00:00",
-      "entry_price": 1601.375,
-      "qty": 347.7896942429162,
-      "entry_notional_usd": 556941.72,
-      "entry_cost_usd": 119.65,
-      "funding_pnl_usd": -0.9682651363953094,
-      "meta_prob": 0.7548,
-      "reason": "BOOTSTRAP_ACTIVE_TREND"
-    },
     "BTC-USDT": {
       "symbol": "BTC-USDT",
       "side": -1,
@@ -47,18 +35,6 @@
       "entry_cost_usd": 122.05,
       "funding_pnl_usd": 19.667746454851716,
       "meta_prob": 0.7487,
-      "reason": "BOOTSTRAP_ACTIVE_TREND"
-    },
-    "SOL-USDT": {
-      "symbol": "SOL-USDT",
-      "side": -1,
-      "entry_utc": "2027-01-01T00:33:14.098070+00:00",
-      "entry_price": 59.955,
-      "qty": 7696.010931199225,
-      "entry_notional_usd": 461414.34,
-      "entry_cost_usd": 117.54,
-      "funding_pnl_usd": 34.26917771636528,
-      "meta_prob": 0.596,
       "reason": "BOOTSTRAP_ACTIVE_TREND"
     },
     "DOGE-USDT": {
@@ -72,15 +48,39 @@
       "funding_pnl_usd": 54.94180352763853,
       "meta_prob": 0.5432,
       "reason": "BOOTSTRAP_ACTIVE_TREND"
+    },
+    "ETH-USDT": {
+      "symbol": "ETH-USDT",
+      "side": 1,
+      "entry_utc": "2027-01-01T14:13:23.167654+00:00",
+      "entry_price": 1618.3249999999998,
+      "qty": 345.4082301163875,
+      "entry_notional_usd": 558982.77,
+      "entry_cost_usd": 120.16,
+      "funding_pnl_usd": 0.0,
+      "meta_prob": 0.6231,
+      "reason": "MACD_1H_CROSSOVER"
+    },
+    "SOL-USDT": {
+      "symbol": "SOL-USDT",
+      "side": 1,
+      "entry_utc": "2027-01-01T14:13:23.167654+00:00",
+      "entry_price": 60.985,
+      "qty": 7423.930407507598,
+      "entry_notional_usd": 452748.4,
+      "entry_cost_usd": 113.6,
+      "funding_pnl_usd": 0.0,
+      "meta_prob": 0.6044,
+      "reason": "MACD_1H_CROSSOVER"
     }
   },
   "last_processed_bar_utc": {
-    "BTC-USDT": "2027-01-01T12:00:00+00:00",
-    "ETH-USDT": "2027-01-01T12:00:00+00:00",
-    "SOL-USDT": "2027-01-01T12:00:00+00:00",
-    "XRP-USDT": "2027-01-01T12:00:00+00:00",
-    "DOGE-USDT": "2027-01-01T12:00:00+00:00",
-    "AVAX-USDT": "2027-01-01T12:00:00+00:00"
+    "BTC-USDT": "2027-01-01T13:00:00+00:00",
+    "ETH-USDT": "2027-01-01T13:00:00+00:00",
+    "SOL-USDT": "2027-01-01T13:00:00+00:00",
+    "XRP-USDT": "2027-01-01T13:00:00+00:00",
+    "DOGE-USDT": "2027-01-01T13:00:00+00:00",
+    "AVAX-USDT": "2027-01-01T13:00:00+00:00"
   },
   "settled_funding_keys": [
     "BTC-USDT|2027-01-01T08:00:00+00:00",
