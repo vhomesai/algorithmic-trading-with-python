@@ -1,7 +1,7 @@
 {
   "created_utc": "2027-01-01T17:13:16.977679+00:00",
-  "last_updated_utc": "2027-01-02T10:12:58.244100+00:00",
-  "cycles_completed": 18,
+  "last_updated_utc": "2027-01-02T11:12:18.520203+00:00",
+  "cycles_completed": 19,
   "mode": "DRY_RUN",
   "config": {
     "strategy_variant": "OPTION_B_FULL_ACTIVE_LONG_ONLY",
@@ -24,11 +24,11 @@
   "winning_trades": 0,
   "positions": {},
   "last_processed_bar_utc": {
-    "BTC-USDT": "2027-01-02T09:00:00+00:00",
-    "ETH-USDT": "2027-01-02T09:00:00+00:00",
-    "SOL-USDT": "2027-01-02T09:00:00+00:00",
-    "XRP-USDT": "2027-01-02T09:00:00+00:00",
-    "DOGE-USDT": "2027-01-02T09:00:00+00:00",
-    "AVAX-USDT": "2027-01-02T09:00:00+00:00"
+    "BTC-USDT": "2027-01-02T10:00:00+00:00",
+    "ETH-USDT": "2027-01-02T10:00:00+00:00",
+    "SOL-USDT": "2027-01-02T10:00:00+00:00",
+    "XRP-USDT": "2027-01-02T10:00:00+00:00",
+    "DOGE-USDT": "2027-01-02T10:00:00+00:00",
+    "AVAX-USDT": "2027-01-02T10:00:00+00:00"
   }
 }
