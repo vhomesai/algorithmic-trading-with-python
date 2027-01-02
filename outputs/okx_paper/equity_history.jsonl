@@ -26,3 +26,4 @@
 {"timestamp_utc": "2027-01-02T01:13:04.646897+00:00", "cycle": 26, "total_equity_usd": 4994384.19, "active_equity_usd": 2494091.4, "reserve_cash_usd": 2500292.78, "gross_exposure_usd": 2022183.08, "open_positions": 4}
 {"timestamp_utc": "2027-01-02T02:16:16.565866+00:00", "cycle": 27, "total_equity_usd": 4992105.82, "active_equity_usd": 2491800.53, "reserve_cash_usd": 2500305.29, "gross_exposure_usd": 2032206.37, "open_positions": 4}
 {"timestamp_utc": "2027-01-02T03:14:14.014809+00:00", "cycle": 28, "total_equity_usd": 4988499.49, "active_equity_usd": 2488182.74, "reserve_cash_usd": 2500316.76, "gross_exposure_usd": 2029621.76, "open_positions": 4}
+{"timestamp_utc": "2027-01-02T04:14:37.729678+00:00", "cycle": 29, "total_equity_usd": 4989135.78, "active_equity_usd": 2488807.07, "reserve_cash_usd": 2500328.71, "gross_exposure_usd": 2023567.8, "open_positions": 4}
